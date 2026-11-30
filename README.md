@@ -111,4 +111,4 @@ This runs the end-to-end self-test against `bin\Target.exe`, a small stand-in ga
 
 ## Licence
 
-Flare Engine is not yet licensed. Choose a licence before distributing it.
+MIT — see [LICENSE](LICENSE).

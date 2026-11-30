@@ -1,0 +1,39 @@
+# Builds Flare Engine with the C# compiler that ships with Windows, and attaches the setup to a
+# GitHub release when a tag like v1.0.0 is pushed.
+#   bin/FlareEngine.exe            portable app
+#   dist/Flare Engine Setup.exe    per-user installer (also the uninstaller)
+name: Build setups
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the app, the uninstaller and the setup
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1
+      - name: Run the self-test against the stand-in game
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1 -Test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Flare-Engine-windows
+          path: |
+            bin/FlareEngine.exe
+            dist/Flare Engine Setup.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: setups, merge-multiple: true }
+      - uses: softprops/action-gh-release@v2
+        with: { files: setups/* }
